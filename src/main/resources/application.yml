@@ -1,0 +1,47 @@
+# 应用名称
+spring:
+  application:
+    name: hello
+  # 数据库连接配置
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://zxyf-mysql.ns-tfd8sv37.svc:3306/zxyf?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: root
+    password: 8wwn62tt
+  # 文件上传配置
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+# MyBatis配置
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.example.hello.entity
+  configuration:
+    map-underscore-to-camel-case: true
+
+# PageHelper分页插件配置
+pagehelper:
+  helper-dialect: mysql
+  reasonable: true
+  support-methods-arguments: true
+  params: count=countSql
+
+# 日志配置
+logging:
+  level:
+    com.example.hello.mapper: debug
+
+# MinIO对象存储配置
+minio:
+  endpoint: https://objectstorageapi.hzh.sealos.run
+  access-key: tfd8sv37
+  secret-key: kj7vcrh42bw5fmgx
+  bucket-name: tfd8sv37-zxyf
+
+# JWT配置
+jwt:
+  secret: zhixueyunfan2024
+  expiration: 86400000

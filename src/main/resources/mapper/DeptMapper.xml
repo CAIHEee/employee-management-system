@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.hello.mapper.DeptMapper">
+    
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, dept_name, create_time, update_time, is_deleted
+    </sql>
+    
+    <!-- 查询所有部门 -->
+    <select id="selectAll" resultType="com.example.hello.entity.Dept">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM dept
+        WHERE is_deleted = 1
+        ORDER BY id
+    </select>
+    
+    <!-- 根据ID查询部门 -->
+    <select id="selectById" resultType="com.example.hello.entity.Dept">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM dept
+        WHERE id = #{id} AND is_deleted = 1
+    </select>
+    
+    <!-- 新增部门 -->
+    <insert id="insert" parameterType="com.example.hello.entity.Dept" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO dept (dept_name)
+        VALUES (#{deptName})
+    </insert>
+    
+    <!-- 更新部门 -->
+    <update id="update" parameterType="com.example.hello.entity.Dept">
+        UPDATE dept
+        SET dept_name = #{deptName}
+        WHERE id = #{id} AND is_deleted = 1
+    </update>
+    
+    <!-- 删除部门（逻辑删除） -->
+    <update id="deleteById">
+        UPDATE dept
+        SET is_deleted = 0
+        WHERE id = #{id} AND is_deleted = 1
+    </update>
+    
+</mapper>

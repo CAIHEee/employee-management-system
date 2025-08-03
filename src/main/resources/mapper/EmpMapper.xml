@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.hello.mapper.EmpMapper">
+    
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        e.id, e.username, e.password, e.realname, e.gender, e.phone, 
+        e.id_number as idNumber, e.dept_id as deptId, e.position, e.entry_date as entryDate,
+        e.avatar, e.create_time as createTime, e.update_time as updateTime, e.is_deleted as isDeleted
+    </sql>
+    
+    <!-- 员工列表查询（包含部门名称） -->
+    <select id="selectByCondition" resultType="com.example.hello.entity.Emp">
+        SELECT 
+            <include refid="Base_Column_List" />,
+            d.dept_name as deptName
+        FROM emp e
+        LEFT JOIN dept d ON e.dept_id = d.id
+        <where>
+            e.is_deleted = 1
+            <if test="name != null and name != ''">
+                AND e.realname LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="gender != null">
+                AND e.gender = #{gender}
+            </if>
+            <if test="begin != null and begin != ''">
+                AND e.entry_date >= #{begin}
+            </if>
+            <if test="end != null and end != ''">
+                AND e.entry_date &lt;= #{end}
+            </if>
+        </where>
+        ORDER BY e.id ASC
+    </select>
+    
+    <!-- 根据ID查询员工详情 -->
+    <select id="selectById" resultType="com.example.hello.entity.Emp">
+        SELECT 
+            <include refid="Base_Column_List" />,
+            d.dept_name as deptName
+        FROM emp e
+        LEFT JOIN dept d ON e.dept_id = d.id
+        WHERE e.id = #{id} AND e.is_deleted = 1
+    </select>
+    
+    <!-- 新增员工 -->
+    <insert id="insert" parameterType="com.example.hello.entity.Emp" 
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO emp (
+            username, password, realname, gender, phone, id_number, 
+            dept_id, position, entry_date, avatar
+        ) VALUES (
+            #{username}, #{password}, #{realname}, #{gender}, #{phone}, #{idNumber},
+            #{deptId}, #{position}, #{entryDate}, #{avatar}
+        )
+    </insert>
+    
+    <!-- 更新员工信息 -->
+    <update id="update" parameterType="com.example.hello.entity.Emp">
+        UPDATE emp
+        <set>
+            <if test="username != null">username = #{username},</if>
+            <if test="password != null">password = #{password},</if>
+            <if test="realname != null">realname = #{realname},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="idNumber != null">id_number = #{idNumber},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="position != null">position = #{position},</if>
+            <if test="entryDate != null">entry_date = #{entryDate},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id} AND is_deleted = 1
+    </update>
+    
+    <!-- 批量删除员工（逻辑删除） -->
+    <update id="deleteByIds">
+        UPDATE emp
+        SET is_deleted = 0, update_time = NOW()
+        WHERE id IN 
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+    
+    <!-- 根据员工ID删除工作经历 -->
+    <delete id="deleteExprByEmpId">
+        DELETE FROM emp_expr WHERE emp_id = #{empId}
+    </delete>
+    
+    <!-- 批量新增工作经历 -->
+    <insert id="batchInsertExpr" parameterType="java.util.List">
+        INSERT INTO emp_expr (
+            emp_id, company_name, position, start_date, end_date, description
+        ) VALUES
+        <foreach collection="exprList" item="expr" separator=",">
+            (
+                #{expr.empId}, #{expr.companyName}, #{expr.position}, 
+                #{expr.startDate}, #{expr.endDate}, #{expr.description}
+            )
+        </foreach>
+    </insert>
+    
+    <!-- 根据员工ID查询工作经历 -->
+    <select id="selectExprByEmpId" resultType="com.example.hello.entity.EmpExpr">
+        SELECT 
+            id, emp_id as empId, company_name as companyName, position, 
+            start_date as startDate, end_date as endDate, description,
+            create_time as createTime, update_time as updateTime
+        FROM emp_expr
+        WHERE emp_id = #{empId}
+        ORDER BY start_date DESC
+    </select>
+    
+    <!-- 根据用户名查询员工（用于登录） -->
+    <select id="selectByUsername" resultType="com.example.hello.entity.Emp">
+        SELECT 
+            <include refid="Base_Column_List" />
+        FROM emp e
+        WHERE e.username = #{username} AND e.is_deleted = 1
+    </select>
+    
+</mapper>
